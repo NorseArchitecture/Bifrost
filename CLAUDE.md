@@ -73,6 +73,16 @@ Every realm is staged on a `feature/openiddict-v8` fork; nothing has shipped. Th
 
 The lifecycle continues in **Train 5 (full end-to-end OpenIddict / ASP.NET Identity integration, which walks external login locally against OpenIddict)**, then Train 6 (MAUI).
 
+**State of the union (2026-12-08):** .NET 11 RTM, and the prerelease hacks went with it.
+- **Off prerelease everywhere:** SDK `11.0.100` GA from Ginnungagap's one `config/global.json`, `LangVersion latest`, `11.*` floats instead of `11.*-*`, Aspire 17, Npgsql EF Core 11 GA, `postgres:19` GA. Two prerelease dependencies remain by necessity: OpenIddict 8 (preview.8; its GA also gates Himinbjörg's V1 squash) and BlazingStory.
+- **The WASM leg runs.** The RC3/Chromium 156 environment limit recorded in the Train 3 and Train 4 entries is gone: the browser gates pass locally and in CI on Chromium 159.
+- **Deleted, not fixed:** Midgard's `GrpcWebCallInvoker` (a `GrpcChannel` over `GrpcWebHandler` dispatches from single-threaded WASM on 11.0.0; Midgard v0.0.43, then Yggdrasil), Urðarbrunnr's Aspire retry override (microsoft/aspire#21152), Svartálfheim's BenchmarkDotNet `InProcessEmitToolchain` (BDN `0.16.*-*` resolves the net11.0 moniker), the FluentUI rc5 startup-error allowances in both browser gates (5.1.0 no longer double-registers `overflowchange`/`accordionchange`), and this AppHost's hand-mounted primary volume (`WithDataVolume` parses the GA image tag).
+- **Re-verified:** every Himinbjörg reproduction of a framework internal ("decompiled …") holds against the 11.0.0 assemblies; only the labels changed.
+- **This AppHost** takes the Aspire 17 shape: `Microsoft.NET.Sdk`, with `Aspire.Hosting.AppHost` pinned exact because the Aspire CLI refuses a wildcard version. The full stand-up owed since Train 3 ran after the volume wipe: migrations exit 0 (`norse_identity` 35 tables, `norse_reference` 7), `web`/`worker`/`stories` healthy, the replica streaming.
+- **Coverage:** floor 25, plus per-realm ratchets (§8).
+
+Before feature work resumes: replace Blazilla, then the Midgard test-decoupling wave (realm tests stop referencing Midgard; until it lands, train order counts `tests/` references).
+
 **Peer repositories** sit beside Bifröst in the same parent directory and are not submodules of it:
 
 | Repository | Local path | Purpose |
@@ -173,7 +183,7 @@ Coverage CI and release pipeline proven on Svartálfheim (PRs #4, #6). Full desi
 **Non-obvious bits:**
 - **`18.*` only** — `17.*` fails at MTP 2.x startup with `MissingMethodException`. No `17.x` works.
 - **No `.runsettings`** — silently ignored by MTP; `git rm` any that exist.
-- **Coverage floor is 0.1** in the shared workflow (`FLOOR=0.1` in `ci-build-test.yml`, temporarily lowered until the ASP.NET Identity template is out of Yggdrasil — see Ginnungagap's `CLAUDE.md`); `minimum_coverage` input default is `0`. Effective = `max(0.1, input)`. Corrected 2026-07-25 — previously logged here as 60, which the workflow source does not support.
+- **Coverage floor is 25** in the shared workflow (`FLOOR=25` in `ci-build-test.yml`, raised 2026-12-08 from 0.1, the stopgap that held until the ASP.NET Identity scaffold left the platform); `minimum_coverage` input default is `0`. Effective = `max(25, input)`, measured on **branch** coverage. The floor sits just under Yggdrasil (28.5% at the raise); the real ratchet is per realm: each `ci.yml` sets `minimum_coverage` to its branch coverage at the raise, rounded down to 5 (Svartálfheim 80, Asgard 80, Midgard 70, Urðarbrunnr 85, Yggdrasil 25, Himinbjörg 85, Heimdall 85, Mímisbrunnr 80, Mímir 85, Bragi 90). Ratchet a realm's number up when its coverage climbs; never down. Naglfar (npm-only) has no gate; Ratatoskr (no projects yet) runs it but fails at workload restore before coverage is measured.
 
 ## 9. Open Decisions
 
