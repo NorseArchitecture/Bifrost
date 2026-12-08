@@ -3,7 +3,7 @@
   "isRoot": true,
   "tools": {
     "fantomas": {
-      "version": "8.1.0",
+      "version": "8.1.3",
       "commands": [
         "fantomas"
       ],
@@ -45,7 +45,7 @@
       "rollForward": false
     },
     "dotnet-debug": {
-      "version": "0.0.750501",
+      "version": "1.0.0",
       "commands": [
         "dotnet-debug"
       ],
@@ -101,7 +101,7 @@
       "rollForward": false
     },
     "aspire.cli": {
-      "version": "13.6.4",
+      "version": "17.0.1",
       "commands": [
         "aspire"
       ],

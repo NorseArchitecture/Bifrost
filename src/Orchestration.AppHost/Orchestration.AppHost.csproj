@@ -1,4 +1,4 @@
-﻿<Project Sdk="Aspire.AppHost.Sdk/13.6.4">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<AspireUseCliBundle>true</AspireUseCliBundle>
@@ -8,13 +8,12 @@
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="$(AssemblyName).Tests" />
-		<PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.*" />
-		<!-- Transitive on Aspire.Hosting.PostgreSQL that has vulnerabilities -->
-		<PackageReference Include="MessagePack" Version="3.*" />
-		<ProjectReference Include="..\..\Yggdrasil\src\Hosting.Migrations.Service\Hosting.Migrations.Service.csproj" />
-		<ProjectReference Include="..\..\Yggdrasil\src\Hosting.Stories\Hosting.Stories.csproj" />
-		<ProjectReference Include="..\..\Yggdrasil\src\Hosting.Web.Server\Hosting.Web.Server.csproj" />
-		<ProjectReference Include="..\..\Yggdrasil\src\Hosting.Worker\Hosting.Worker.csproj" />
+		<!-- Exact, never floated: the Aspire CLI (AspireUseCliBundle) reads this literal Version to pick its hosting
+		     version and refuses a wildcard ("Could not parse Aspire.Hosting package version"). Bump with aspire.cli
+		     in dotnet-tools.json. -->
+		<PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.1" />
+		<PackageReference Include="Aspire.Hosting.Dotnet" Version="17.*" />
+		<PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.*" />
 	</ItemGroup>
 
 </Project>

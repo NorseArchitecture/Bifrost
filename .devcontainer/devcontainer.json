@@ -2,8 +2,7 @@
 {
   "name": "bifrost",
   // Compose, purely to control naming: container `bifrost`, image `vsc-bifrost`.
-  // The base image (plain Ubuntu LTS, not dotnet:11.0-preview — that tag is stuck on
-  // preview 6, built 2026-07-30) is in .devcontainer/Dockerfile; everything else is
+  // The base image (plain Ubuntu LTS) is in .devcontainer/Dockerfile; everything else is
   // features below.
   "dockerComposeFile": "docker-compose.yml",
   "service": "bifrost",
@@ -22,14 +21,14 @@
     "ghcr.io/devcontainers/features/docker-in-docker:4": {
         "moby": false
     },
-    // The only SDK in the container. RC2 is the end of the prerelease line — bump this line
-    // to 11.0 at RTM, in the same change as global.json (this feature can't read it).
+    // The only SDK in the container. Kept in step with global.json by hand (this feature
+    // can't read it).
     // The ASP.NET Core 10 runtime is not for our code — it's what the C# extension's
     // Roslyn language server runs on. Baking it into the image (one layer, cached)
     // stops the extension re-downloading its own private copy into ~/.vscode-server
     // on every single rebuild. See dotnetAcquisitionExtension.* below.
     "ghcr.io/devcontainers/features/dotnet:2": {
-        "version": "11.0.100-rc.3.26522.148",
+        "version": "11.0.100",
         "aspNetCoreRuntimeVersions": "10.0"
     },
     "ghcr.io/devcontainers/features/github-cli:1": {},
@@ -38,7 +37,7 @@
     // it wasn't in the image before this.
     "ghcr.io/devcontainers/features/powershell:2": {},
     "ghcr.io/devcontainers/features/node:2": {
-        "version": "24",
+        "version": "26",
         "npmVersion": "12"
     },
     // Not used by anything in-repo yet — added ahead of a planned CSnakes integration

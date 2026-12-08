@@ -19,7 +19,7 @@ var oidcMachineClientSecret = builder.AddParameter("oidc-machine-client-secret",
 
 var pgPrimary = builder
 	.AddPostgres("pg-primary", password: pgPassword, port: 5432)
-	.WithContainerDefaults("19rc1")
+	.WithContainerDefaults("19")
 	// On Windows, "localhost" (Aspire's default TargetHost for an unproxied endpoint) resolves IPv6
 	// first; nothing listens on the container's published port over ::1, and Windows hangs the
 	// connection for the full timeout instead of refusing it immediately like Linux does. That starves
@@ -27,12 +27,7 @@ var pgPrimary = builder
 	// container actually publishes to, sidestepping dual-stack resolution entirely — the sanctioned
 	// workaround for microsoft/aspire#10754 (closed not-planned; Aspire won't fix this upstream).
 	.WithEndpoint("tcp", static endpoint => endpoint.TargetHost = "127.0.0.1")
-	// WithDataVolume() mis-detects the data directory for prerelease-tagged images: it parses the
-	// major version by int-parsing the tag segment before the first hyphen, and "19rc1" (no separator
-	// between the version and "rc1", same as every 19betaN before it) fails to parse, so it silently
-	// falls back to the pre-18 path (/var/lib/postgresql/data) even though this image's real PGDATA
-	// nests under /var/lib/postgresql/19/docker. Mount the parent directory directly instead.
-	.WithVolume("norse-pg-primary", "/var/lib/postgresql")
+	.WithDataVolume("norse-pg-primary")
 	.WithArgs(
 		"-c", "wal_level=logical",
 		"-c", "max_wal_senders=10",
@@ -67,11 +62,11 @@ var norseReference = pgPrimary.AddDatabase("norse-reference", databaseName: "nor
 
 builder
 	.AddContainer("pg-replica", "postgres")
-	.WithContainerDefaults("19rc1")
+	.WithContainerDefaults("19")
 	// Mount the named volume at the image's own declared VOLUME path (/var/lib/postgresql), not a
 	// subdirectory of it — otherwise Docker still auto-creates an anonymous volume for the
-	// declared path itself (uncovered by a child-path mount), same class of bug as the primary's
-	// WithDataVolume() mis-detection above. PGDATA below is a subdirectory of the named mount.
+	// declared path itself (uncovered by a child-path mount). PGDATA below is a subdirectory of the
+	// named mount.
 	.WithVolume("norse-pg-replica", "/var/lib/postgresql")
 	.WithEnvironment("PGDATA", "/var/lib/postgresql/data")
 	.WithEnvironment("POSTGRES_PASSWORD", pgPassword)
@@ -84,7 +79,7 @@ builder
 	.WaitFor(pgPrimary);
 
 var migrationsService = builder
-	.AddProject<Projects.Hosting_Migrations_Service>("migrations")
+	.AddDotnetProject("migrations", "../../Yggdrasil/src/Hosting.Migrations.Service/Hosting.Migrations.Service.csproj")
 	.WithReference(norseIdentity, connectionName: "norse_identity")
 	.WithReference(norseReference, connectionName: "norse_reference")
 	.WithEnvironment("OIDC_MACHINE_CLIENT_SECRET", oidcMachineClientSecret)
@@ -92,7 +87,7 @@ var migrationsService = builder
 	.WaitFor(norseReference);
 
 builder
-	.AddProject<Projects.Hosting_Web_Server>("web")
+	.AddDotnetProject("web", "../../Yggdrasil/src/Hosting.Web.Server/Hosting.Web.Server.csproj")
 	.WithReference(norseIdentity, connectionName: "norse_identity")
 	.WithReference(norseReference, connectionName: "norse_reference")
 	.WithEnvironment("OIDC_SIGNING_CERT_PFX", oidcSigningCertPfx)
@@ -101,9 +96,9 @@ builder
 	.WaitForCompletion(migrationsService);
 
 builder
-	.AddProject<Projects.Hosting_Worker>("worker")
+	.AddDotnetProject("worker", "../../Yggdrasil/src/Hosting.Worker/Hosting.Worker.csproj")
 	.WaitForCompletion(migrationsService);
 
-builder.AddProject<Projects.Hosting_Stories>("stories");
+builder.AddDotnetProject("stories", "../../Yggdrasil/src/Hosting.Stories/Hosting.Stories.csproj");
 
 await builder.Build().RunAsync().ConfigureAwait(false);
